@@ -6,7 +6,7 @@ int overeniJmena(char* jmeno, char* id, FILE* soubor, int jsouLektori) {							/
 
 	rewind(soubor);
 
-	if (jmeno[strlen(jmeno) - 1] != '\n') {
+	if (jmeno[strlen(jmeno) - 1] != '\n') {															//Pridani enteru pro spravne porovnavani retezce
 		strcat(jmeno, "\n");
 	}
 	if (id[strlen(id) - 1] != '\n') {
@@ -60,7 +60,7 @@ int overeniPredmetu(char* predmet, int* pocetpredmetu, char (*predmety)[DELKA_RE
 	char* tradek = nullptr;
 	int i;
 
-	if (predmetNacteny == 0) {																//Nacteni radku s predmety (pod jmenem) a pocatek deleni
+	if (predmetNacteny == 0) {																		//Nacteni radku s predmety lektora a pocatek deleni
 		fgets(radek, DELKA_RETEZCE, soubor);
 		tradek = strtok(radek, " \n");
 	}
@@ -68,13 +68,13 @@ int overeniPredmetu(char* predmet, int* pocetpredmetu, char (*predmety)[DELKA_RE
 		tradek = nullptr;
 	}
 
-	while (tradek != NULL && *pocetpredmetu < MAX_PREDMETU) {													//Prepsani jednotlivých zkratek předmětů do pole
+	while (tradek != NULL && *pocetpredmetu < MAX_PREDMETU) {										//Prepsani jednotlivých zkratek předmětů do pole
 		strcpy(predmety[*pocetpredmetu], tradek);
 		tradek = strtok(NULL, " \n");
 		(*pocetpredmetu)++;
 	}
 
-	for (i = 0; i < *pocetpredmetu; i++) {										//Hledani predmetu v poli predmety
+	for (i = 0; i < *pocetpredmetu; i++) {															//Hledani predmetu v poli predmety
 		if (strcmp(predmet, predmety[i]) == 0) {
 			return 1;
 		}
@@ -95,13 +95,13 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {							
 
 	strcpy(predmet0, predmet);
 	strcat(predmet0, "\n");
-	rewind(soubor);																//Rewind kvuli naslednymu kopirovani a vytvareni novyho "studenti.txt"
+	rewind(soubor);																					//Rewind kvuli naslednemu kopirovani a vytvareni noveho "studenti.txt"
 
 	while (fgets(radek, DELKA_RETEZCE, soubor)) {
-		if (strcmp(radek, jmeno) == 0) {										//Hleda jmeno
+		if (strcmp(radek, jmeno) == 0) {															//Hleda jmeno
 			fprintf(temp, radek);
 			fgets(radek, DELKA_RETEZCE, soubor);
-			if (strcmp(radek, id) == 0) {
+			if (strcmp(radek, id) == 0) {															//Hleda ID
 				fprintf(temp, radek);
 				fgets(radek, DELKA_RETEZCE, soubor);
 				fprintf(temp, radek);
@@ -135,7 +135,7 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {							
 				}
 				printf("------------------------------\n");
 
-				while ((celkem < 0) || (celkem > 100)) {							//Jestli nepresahly body limit
+				while ((celkem < 0) || (celkem > 100)) {											//Jestli nepresahly body limit
 					printf("Zadali celkove body presahly rozsah 0 - 100\n");
 					printf("------------------------------\n");
 					switch (akce) {
@@ -152,15 +152,15 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {							
 					printf("------------------------------\n");
 				}
 
-				switch (akce) { //Vytvori novy radek s body
+				switch (akce) { 
 				case 1: bodyC += body; break;
 				case 2: bodyT += body; break;
 				case 3: bodyZ += body; break;
 				}
-				sprintf(radek, "%d %d %d\n", bodyC, bodyT, bodyZ);
+				sprintf(radek, "%d %d %d\n", bodyC, bodyT, bodyZ);									//Vytvori novy radek s body
 				printf("\nBody za cviceni: %d\nBody za testy:   %d\nBody za zkousku: %d\n\n", bodyC, bodyT, bodyZ);
 
-				fprintf(temp, radek);												//Vlozi do souboru											//Vytiskne body
+				fprintf(temp, radek);																//Vlozi do souboru
 				printf("------------------------------\n");
 
 				if (celkem >= 90) {
@@ -289,10 +289,10 @@ void del(char* predmet, char* jmeno, char* id, FILE* soubor) {										//Funkce
 	rewind(soubor);
 
 	while (fgets(radek, DELKA_RETEZCE, soubor)) {
-		if (strcmp(radek, jmeno) == 0) {
+		if (strcmp(radek, jmeno) == 0) {															//Hleda jmeno
 			fgets(radek, DELKA_RETEZCE, soubor);
-			if (strcmp(radek, id) == 0) {
-				fgets(radek, DELKA_RETEZCE, soubor);
+			if (strcmp(radek, id) == 0) {															//Hleda ID
+				fgets(radek, DELKA_RETEZCE, soubor);	
 				tradek = strtok(radek, " \n");
 				while (tradek != NULL) {
 					if (strcmp(tradek, predmet) == 0) {
@@ -314,7 +314,7 @@ void del(char* predmet, char* jmeno, char* id, FILE* soubor) {										//Funkce
 					fgets(radek, DELKA_RETEZCE, soubor);
 					strcpy(predmet0, predmet);
 					strcat(predmet0, "\n");
-					while (strcmp(radek, predmet0) != 0) {								//Dokud nema predmet, kopiruje radky
+					while (strcmp(radek, predmet0) != 0) {									//Dokud nema predmet, kopiruje radky
 						fprintf(temp, radek);
 						fgets(radek, DELKA_RETEZCE, soubor);
 					}
@@ -480,7 +480,7 @@ void admin(FILE* soubor) {																			//Funkce admin pro pridavani lektor
 			}
 
 		}
-		else {																	//Kdyz neexistuje jmeno vubec, vytiskne vsechny radky
+		else {																						//Kdyz neexistuje jmeno vubec, vytiskne vsechny radky
 			fprintf(temp, radek);
 		}
 	}
