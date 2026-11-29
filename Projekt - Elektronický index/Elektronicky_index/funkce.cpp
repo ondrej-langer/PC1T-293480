@@ -130,12 +130,14 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {					//
 				scanf_s(DELKA_CTENI, vstup, (unsigned)sizeof(vstup));
 				body = (int)strtol(vstup, &konec, 10);
 				celkem = body + bodyC + bodyT + bodyZ;
-				if (*konec != '\0') {
+				if ((*konec != '\0') or ((akce == 1) and ((body + bodyC) < 0)) or ((akce == 2) and ((body + bodyT) < 0)) or ((akce == 3) and ((body + bodyZ) < 0))) {
 					celkem = -1;
 				}
+				printf("------------------------------\n");
 
 				while ((celkem < 0) or (celkem > 100)) {							//Jestli nepresahly body limit
-					printf("Body prevysily hodnotu 100 nebo byly mensi nez 0\n");
+					printf("Zadali jste body mimo rozsah 0 - 100\n");
+					printf("------------------------------\n");
 					switch (akce) {
 					case 1: printf("Zadejte jiny pocet bodu k prideleni za cviceni: ");break;
 					case 2: printf("Zadejte jiny pocet bodu k prideleni za testy: ");break;
@@ -144,9 +146,10 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {					//
 					scanf_s(DELKA_CTENI, vstup, (unsigned)sizeof(vstup));
 					body = (int)strtol(vstup, &konec, 10);
 					celkem = body + bodyC + bodyT + bodyZ;
-					if (*konec != '\0') {
+					if ((*konec != '\0') or ((akce == 1) and ((body + bodyC) < 0)) or ((akce == 2) and ((body + bodyT) < 0)) or ((akce == 3) and ((body + bodyZ) < 0))) {
 						celkem = -1;
 					}
+					printf("------------------------------\n");
 				}
 
 				switch (akce) {														//Vytvori novy radek s body
