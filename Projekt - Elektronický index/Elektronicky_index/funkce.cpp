@@ -1,6 +1,6 @@
 #include "funkce.h"
 
-int overeniJmena(char* jmeno, char* id, FILE* soubor, int jsouLektori) {									//Funkce pro overeni nacteneho jmena
+int overeniJmena(char* jmeno, char* id, FILE* soubor, int jsouLektori) {							//Funkce pro overeni nacteneho jmena
 	char radek[DELKA_RETEZCE];
 	char heslo[DELKA_RETEZCE];
 
@@ -68,7 +68,7 @@ int overeniPredmetu(char* predmet, int* pocetpredmetu, char (*predmety)[DELKA_RE
 		tradek = nullptr;
 	}
 
-	while (tradek != NULL) {													//Prepsani jednotlivých zkratek předmětů do pole
+	while (tradek != NULL && *pocetpredmetu < MAX_PREDMETU) {													//Prepsani jednotlivých zkratek předmětů do pole
 		strcpy(predmety[*pocetpredmetu], tradek);
 		tradek = strtok(NULL, " \n");
 		(*pocetpredmetu)++;
@@ -82,7 +82,7 @@ int overeniPredmetu(char* predmet, int* pocetpredmetu, char (*predmety)[DELKA_RE
 	return 0;
 }
 
-void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {					//Prideleni bodu
+void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {							//Funkce k prideleni bodu
 	char radek[DELKA_RETEZCE];
 	char* tradek = nullptr;
 	int body = 0;
@@ -130,13 +130,13 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {					//
 				scanf_s(DELKA_CTENI, vstup, (unsigned)sizeof(vstup));
 				body = (int)strtol(vstup, &konec, 10);
 				celkem = body + bodyC + bodyT + bodyZ;
-				if ((*konec != '\0') or ((akce == 1) and ((body + bodyC) < 0)) or ((akce == 2) and ((body + bodyT) < 0)) or ((akce == 3) and ((body + bodyZ) < 0))) {
+				if ((*konec != '\0') || ((akce == 1) && ((body + bodyC) < 0)) || ((akce == 2) && ((body + bodyT) < 0)) || ((akce == 3) && ((body + bodyZ) < 0))) {
 					celkem = -1;
 				}
 				printf("------------------------------\n");
 
-				while ((celkem < 0) or (celkem > 100)) {							//Jestli nepresahly body limit
-					printf("Zadali jste body mimo rozsah 0 - 100\n");
+				while ((celkem < 0) || (celkem > 100)) {							//Jestli nepresahly body limit
+					printf("Zadali celkove body presahly rozsah 0 - 100\n");
 					printf("------------------------------\n");
 					switch (akce) {
 					case 1: printf("Zadejte jiny pocet bodu k prideleni za cviceni: ");break;
@@ -146,20 +146,21 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {					//
 					scanf_s(DELKA_CTENI, vstup, (unsigned)sizeof(vstup));
 					body = (int)strtol(vstup, &konec, 10);
 					celkem = body + bodyC + bodyT + bodyZ;
-					if ((*konec != '\0') or ((akce == 1) and ((body + bodyC) < 0)) or ((akce == 2) and ((body + bodyT) < 0)) or ((akce == 3) and ((body + bodyZ) < 0))) {
+					if ((*konec != '\0') || ((akce == 1) && ((body + bodyC) < 0)) || ((akce == 2) && ((body + bodyT) < 0)) || ((akce == 3) && ((body + bodyZ) < 0))) {
 						celkem = -1;
 					}
 					printf("------------------------------\n");
 				}
 
-				switch (akce) {														//Vytvori novy radek s body
-				case 1:sprintf(radek, "%d %d %d\n", body + bodyC, bodyT, bodyZ);break;
-				case 2:sprintf(radek, "%d %d %d\n", bodyC, body + bodyT, bodyZ);break;
-				case 3:sprintf(radek, "%d %d %d\n", bodyC, bodyT, body + bodyZ);break;
+				switch (akce) { //Vytvori novy radek s body
+				case 1: bodyC += body; break;
+				case 2: bodyT += body; break;
+				case 3: bodyZ += body; break;
 				}
+				sprintf(radek, "%d %d %d\n", bodyC, bodyT, bodyZ);
+				printf("\nBody za cviceni: %d\nBody za testy:   %d\nBody za zkousku: %d\n\n", bodyC, bodyT, bodyZ);
 
-				fprintf(temp, radek);												//Vlozi do souboru
-				printf("\n%s\n", radek);											//Vytiskne body
+				fprintf(temp, radek);												//Vlozi do souboru											//Vytiskne body
 				printf("------------------------------\n");
 
 				if (celkem >= 90) {
@@ -196,13 +197,10 @@ void Body(char* predmet, char* jmeno, char* id, FILE* soubor, int akce) {					//
 		}
 
 	}
-	fclose(soubor);
-	fclose(temp);
-	remove("studenti.txt");
-	rename("temp.txt", "studenti.txt");
+	nahradSoubor(soubor, temp, "studenti.txt");
 }
 
-void add(char* predmet, char* jmeno, char* id, FILE* soubor) {
+void add(char* predmet, char* jmeno, char* id, FILE* soubor) {										//Funkce k pridani studenta
 	char radek[DELKA_RETEZCE];
 	char pomocny_radek[DELKA_RETEZCE];
 	char* tradek = nullptr;
@@ -217,7 +215,7 @@ void add(char* predmet, char* jmeno, char* id, FILE* soubor) {
 	rewind(soubor);
 
 	while (fgets(radek, DELKA_RETEZCE, soubor)) {
-		if (strcmp(radek, jmeno) == 0) {										//Overuje, zda je jmeno v seznamu
+		if (strcmp(radek, jmeno) == 0) {															//Overuje, zda je jmeno v seznamu
 			fprintf(temp, radek);
 			fgets(radek, DELKA_RETEZCE, soubor);
 			if (strcmp(radek, id) == 0) {
@@ -225,7 +223,7 @@ void add(char* predmet, char* jmeno, char* id, FILE* soubor) {
 				fgets(radek, DELKA_RETEZCE, soubor);
 				strcpy(pomocny_radek, radek);
 				tradek = strtok(pomocny_radek, " \n");
-				while (tradek != NULL) {											//Prohledava, jestli je student zapsan
+				while (tradek != NULL) {															//Prohledava, jestli je student zapsan
 					if (strcmp(tradek, predmet) == 0) {
 						printf("Student je jiz zapsan v predmetu\n");
 						printf("------------------------------\n");
@@ -235,7 +233,7 @@ void add(char* predmet, char* jmeno, char* id, FILE* soubor) {
 					tradek = strtok(NULL, " \n");
 					pocetpredmetu++;
 				}
-				if (jeZapsan == 0) {														//Pokud neni student zapsany, zapise se zde
+				if (jeZapsan == 0) {																//Pokud neni student zapsany, zapise se zde
 					radek[strcspn(radek, "\n")] = ' ';
 					strcat(radek, predmet);
 					strcat(radek, "\n");
@@ -257,7 +255,7 @@ void add(char* predmet, char* jmeno, char* id, FILE* soubor) {
 				fprintf(temp, radek);
 			}
 		}
-		else {																	//Kdyz neexistuje jmeno vubec, vytiskne vsechny radky
+		else {																				//Kdyz neexistuje jmeno vubec, vytiskne vsechny radky
 			fprintf(temp, radek);
 		}
 	}
@@ -273,13 +271,10 @@ void add(char* predmet, char* jmeno, char* id, FILE* soubor) {
 		printf("------------------------------\n");
 	}
 
-	fclose(soubor);
-	fclose(temp);
-	remove("studenti.txt");
-	rename("temp.txt", "studenti.txt");
+	nahradSoubor(soubor, temp, "studenti.txt");
 }
 
-void del(char* predmet, char* jmeno, char* id, FILE* soubor) {
+void del(char* predmet, char* jmeno, char* id, FILE* soubor) {										//Funkce k odstraneni studenta
 	char radek[DELKA_RETEZCE];
 	char pomocny_radek[DELKA_RETEZCE];
 	strcpy(pomocny_radek, "");
@@ -351,13 +346,10 @@ void del(char* predmet, char* jmeno, char* id, FILE* soubor) {
 			fprintf(temp, radek);
 		}
 	}
-	fclose(soubor);
-	fclose(temp);
-	remove("studenti.txt");
-	rename("temp.txt", "studenti.txt");
+	nahradSoubor(soubor, temp, "studenti.txt");
 }
 
-void admin(FILE* soubor) {
+void admin(FILE* soubor) {																			//Funkce admin pro pridavani lektoru
 	char radek[DELKA_RETEZCE];
 	char pomocny_radek[DELKA_RETEZCE];
 	char* tradek = nullptr;
@@ -376,24 +368,18 @@ void admin(FILE* soubor) {
 
 	rewind(soubor);
 
-	printf("Zadejte heslo: ");
-	scanf_s(DELKA_CTENI, heslo, (unsigned)sizeof(heslo));
-	printf("------------------------------\n");
+	nactiText("Zadejte heslo: ", heslo);
 	if (fgets(radek, DELKA_RETEZCE, soubor) == 0) {
 		while (strcmp(heslo, "admin") != 0) {
 			printf("Zadali jste spatne heslo\n");
 			printf("------------------------------\n");
-			printf("Zadejte heslo: ");
-			scanf_s(DELKA_CTENI, heslo, (unsigned)sizeof(heslo));
-			printf("------------------------------\n");
+			nactiText("Zadejte heslo: ", heslo);
 		}
 		printf("Uspesne prihlaseni\n");
 		printf("------------------------------\n");
-		printf("Zadejte nove heslo pro admina: ");
-		scanf_s(DELKA_CTENI, heslo, (unsigned)sizeof(heslo));
+		nactiText("Zadejte nove heslo pro admina: ", heslo);
 		strcat(heslo, "\n");
 		fprintf(temp, heslo);
-		printf("------------------------------\n");
 		printf("Nove heslo uspesne nastaveno\n");
 		printf("------------------------------\n");
 		printf("Neexistuji zadni lektori\n");
@@ -404,14 +390,12 @@ void admin(FILE* soubor) {
 		while (strcmp(heslo, radek) != 0) {
 			printf("Zadali jste spatne heslo\n");
 			printf("------------------------------\n");
-			printf("Zadejte heslo: ");
-			scanf_s(DELKA_CTENI, heslo, (unsigned)sizeof(heslo));
+			nactiText("Zadejte heslo: ", heslo);
 			strcat(heslo, "\n");
-			printf("------------------------------\n");
 		}
 		printf("Uspesne prihlaseni\n");
 		printf("------------------------------\n");
-		printf("Lektori a jejich predmety: \n");
+		printf("Lektori a jejich predmety: \n\n");
 		while (fgets(radek, DELKA_RETEZCE, soubor)) {
 			printf(radek);
 			fgets(radek, DELKA_RETEZCE, soubor);
@@ -424,15 +408,11 @@ void admin(FILE* soubor) {
 		printf("------------------------------\n");
 	}
 
-	printf("Zadejte jmeno lektora pro pridani: ");
-	scanf_s(DELKA_CTENI, jmeno, (unsigned)sizeof(jmeno));
-	printf("------------------------------\n");
+	nactiText("Zadejte jmeno lektora pro pridani: ", jmeno);
 	strcat(jmeno, "\n");
 
-	printf("Zadejte ID lektora pro pridani: ");
-	scanf_s(DELKA_CTENI, id, (unsigned)sizeof(id));
+	nactiText("Zadejte ID lektora pro pridani: ", id);
 	strcat(id, "\n");
-	printf("------------------------------\n");
 
 	rewind(soubor);
 
@@ -446,9 +426,7 @@ void admin(FILE* soubor) {
 				printf("------------------------------\n\n");
 				printf("Dostupne prefixy:\n");
 				printf("BPC, BPA, BKC, BKA, MPC, MPA, MKC, MKA, DPC, DPA, DKC, DKA, XPC, XPA, XKC, XKA\n\n");
-				printf("Zadejte prefix predmetu, do ktereho chcete lektora pridat: ");
-				scanf_s(DELKA_CTENI, prefix, (unsigned)sizeof(prefix));
-				printf("------------------------------\n");
+				nactiText("Zadejte prefix predmetu, do ktereho chcete lektora pridat: ", prefix);
 				while (1) {
 					for (int i = 0; i < 16; i++) {
 						if (strcmp(prefix, seznamprefixu[i]) == 0) {
@@ -462,16 +440,12 @@ void admin(FILE* soubor) {
 					else {
 						printf("Zadali jste spatny prefix\n");
 						printf("------------------------------\n");
-						printf("Zadejte spravny prefix: ");
-						scanf_s(DELKA_CTENI, prefix, (unsigned)sizeof(prefix));
-						printf("------------------------------\n");
+						nactiText("Zadejte spravny prefix: ", prefix);
 					}
 				}
 				strcat(prefix, "-");
 				
-				printf("Zadejte zkratku predmetu, do ktereho chcete lektora pridat: ");
-				scanf_s(DELKA_CTENI, predmet, (unsigned)sizeof(predmet));
-				printf("------------------------------\n");
+				nactiText("Zadejte zkratku predmetu, do ktereho chcete lektora pridat (napr. PC1T, ZKR,...): ", predmet);
 
 				strcat(prefix, predmet);
 				strcpy(predmet, prefix);
@@ -511,15 +485,12 @@ void admin(FILE* soubor) {
 		}
 	}
 	if (lektorExistuje == 0) {																//Vytiskne do souboru nove jmeno, id, heslo a rovnou s predmety
-		printf("Zadejte nove heslo pro lektora: ");
-		scanf_s(DELKA_CTENI, heslo, (unsigned)sizeof(heslo));
-		printf("------------------------------\n");
+		nactiText("Zadejte nove heslo pro lektora: ", heslo);
 
 		printf("Dostupne prefixy:\n");
 		printf("BPC, BPA, BKC, BKA, MPC, MPA, MKC, MKA, DPC, DPA, DKC, DKA, XPC, XPA, XKC, XKA\n\n");
-		printf("Zadejte prefix predmetu, do ktereho chcete lektora pridat: ");
-		scanf_s(DELKA_CTENI, prefix, (unsigned)sizeof(prefix));
-		printf("------------------------------\n");
+		
+		nactiText("Zadejte prefix predmetu, do ktereho chcete lektora pridat: ", prefix);
 		while (1) {
 			for (int i = 0; i < 16; i++) {
 				if (strcmp(prefix, seznamprefixu[i]) == 0) {
@@ -533,18 +504,14 @@ void admin(FILE* soubor) {
 			else {
 				printf("Zadali jste spatny prefix\n");
 				printf("------------------------------\n");
-				printf("Zadejte spravny prefix: ");
-				scanf_s(DELKA_CTENI, prefix, (unsigned)sizeof(prefix));
-				printf("------------------------------\n");
+				nactiText("Zadejte spravny prefix: ", prefix);
 			}
 		}
 		strcat(prefix, "-");
 
-		printf("Zadejte zkratku predmetu, do ktereho chcete lektora pridat: ");
-		scanf_s(DELKA_CTENI, predmet, (unsigned)sizeof(predmet));
+		nactiText("Zadejte zkratku predmetu, do ktereho chcete lektora pridat (napr. PC1T, ZKR,...): ", predmet);
 		strcat(prefix, predmet);
 		strcpy(predmet, prefix);
-		printf("------------------------------\n");
 
 		fprintf(temp, jmeno);
 		fprintf(temp, id);
@@ -555,9 +522,21 @@ void admin(FILE* soubor) {
 		printf("Lektor byl uspesne vytvoren a pridan do predmetu\n");
 		printf("------------------------------\n");
 	}
+	
+	nahradSoubor(soubor, temp, "lektori.txt");
+}
 
+//Pomocne funkce
+
+void nahradSoubor(FILE* soubor, FILE* temp, const char* nazev) {
 	fclose(soubor);
 	fclose(temp);
-	remove("lektori.txt");
-	rename("temp.txt", "lektori.txt");
+	remove(nazev);
+	rename("temp.txt", nazev);
+}
+
+void nactiText(const char* vyzva, char* cil) {
+	printf("%s", vyzva);
+	scanf_s(DELKA_CTENI, cil, (unsigned)DELKA_RETEZCE);
+	printf("------------------------------\n");
 }
